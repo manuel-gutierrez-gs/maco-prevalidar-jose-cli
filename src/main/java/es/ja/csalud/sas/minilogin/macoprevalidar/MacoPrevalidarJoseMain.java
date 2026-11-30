@@ -20,18 +20,22 @@ public final class MacoPrevalidarJoseMain {
                 return;
             }
             CommandArguments commandArguments = CommandArguments.parse(args);
-            execute(commandArguments.login(), commandArguments.passMd5(), commandArguments.module());
+            execute(
+                commandArguments.login(),
+                commandArguments.passMd5(),
+                commandArguments.module(),
+                commandArguments.codUni());
         } catch (Exception exception) {
             System.err.println("Error: " + exception.getMessage());
             System.exit(1);
         }
     }
 
-    public static String execute(String login, String passMd5, String module) throws Exception {
+    public static String execute(String login, String passMd5, String module, String codUni) throws Exception {
         LocalConfiguration configuration = loadConfiguration();
         PrevalidarResponse response = new PrevalidarClient(configuration.prevalidarUrl())
             .prevalidate(login, passMd5, module);
-        MacoIdentity identity = PrevalidarResponseParser.parse(response.innerXml(), module);
+        MacoIdentity identity = overrideCodUni(PrevalidarResponseParser.parse(response.innerXml(), module), codUni);
         String token = new JoseMacoTokenGenerator(configuration).generate(identity);
         printSummary(identity);
         System.out.println("jwtMaco=" + token);
@@ -43,6 +47,24 @@ public final class MacoPrevalidarJoseMain {
         DecodedMacoToken decoded = new JoseMacoTokenDecoder(configuration).decode(joseToken);
         printDecoded(decoded);
         return decoded.claims();
+    }
+
+    private static MacoIdentity overrideCodUni(MacoIdentity identity, String codUni) {
+        if (codUni == null) {
+            return identity;
+        }
+        return new MacoIdentity(
+            identity.ticket(),
+            identity.signature(),
+            identity.codDry(),
+            identity.login(),
+            identity.passMd5(),
+            identity.codMod(),
+            codUni,
+            identity.codPer(),
+            identity.nombre(),
+            identity.apellido1(),
+            identity.apellido2());
     }
 
     private static LocalConfiguration loadConfiguration() throws Exception {

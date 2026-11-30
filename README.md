@@ -15,10 +15,12 @@ Aunque las denominaciones históricas sean confusas, la JWK `use=sig` siempre fi
 
 ```powershell
 mvn clean verify
-java -jar target/maco-prevalidar-jose-cli-1.0.0-SNAPSHOT.jar --login <usuario> --pass-md5 <md5> --module <modulo>
+java -jar target/maco-prevalidar-jose-cli-1.0.0-SNAPSHOT.jar --login <usuario> --pass-md5 <md5> --module <modulo> [--cod-uni <unidad>]
 ```
 
 Se puede indicar otra ruta de configuración con `-Dmaco.config.file=C:\ruta\local.properties`.
+
+Por defecto el claim `codUni` es el que devuelve `PreValidar` en `<localizacion><unidad codigo="...">`. El argumento opcional `--cod-uni` sustituye ese valor antes de firmar el token, sin alterar el ticket MACO ni la firma devueltos por el servicio. El resumen de salida muestra siempre el valor efectivo que se firma.
 
 La salida contiene un resumen no sensible y el JWE final. No imprime contraseña, ticket ni firma MACO.
 
